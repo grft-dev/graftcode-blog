@@ -41,7 +41,7 @@ For AI coding agents, that environment includes:
 
 The binding constraint is the context window. Everything the agent reasons over must fit. Anything that doesn't fit or crowds out what matters degrades output quality. Agents don't fail because frontier models can't reason. They fail because the agent burns its context window reading irrelevant information before it gets to the part that matters.
 
-Research on coding agent behavior confirms this: read operations dominate agent token consumption at over 76%, and agents spend an excessive amount of their budget repeatedly exploring the codebase. This is why retrieval strategies, memory systems, and prompt formatting, the usual focus of context engineering advice, only go so far.
+Research on coding agent behavior confirms this: read operations dominate [agent token consumption](https://graftcode.com/blog/ai-token-optimization) at over 76%, and agents spend an excessive amount of their budget repeatedly exploring the codebase. This is why retrieval strategies, memory systems, and prompt formatting, the usual focus of context engineering advice, only go so far.
 
 | Dimensions | Prompt engineering                 | Context engineering                       |
 | ---------- | ---------------------------------- | ----------------------------------------- |
@@ -81,7 +81,7 @@ Four architectural properties directly improve agent context quality and reliabi
 
 ![](/uploads/context-engineering/image3.png)
 
-Microservices architectures, if structured without attention to integration overhead, create specific, observable problems for AI coding agents.
+[Microservices architectures](https://graftcode.com/blog/microservices-architecture), if structured without attention to integration overhead, create specific, [observable problems for AI coding agents](https://graftcode.com/blog/ai-assisted-development).
 
 **Cross-service integration code obscures business intent.** When Service A calls Service B via HTTP, the codebase includes an HTTP client in Service A's language, a DTO class that matches Service B's expected schema, serialization and deserialization logic, error handling for HTTP failures, and often a shared client library that wraps it all. An agent who is asked to make a change to this call must listen to the entire call to understand what's happening. None of that code describes business intent; it describes the integration plumbing. The agent is reading the infrastructure to understand a business operation.
 
@@ -116,7 +116,7 @@ To fully understand this call, the agent also reads the DTO definition for the r
 
 ## How Graftcode Improves Context Quality for AI Coding Agents
 
-The integration layer between services is where agent context quality degrades fastest. It's where business logic is buried under plumbing, where contracts are implicit, and where the agent reads the most to understand the least. Graftcode addresses this at the source by replacing that integration layer with typed interfaces that are accurate, minimal, and compile-time-enforced. The result for AI coding agents is threefold: less to read per service interaction, a more accurate representation of what each service actually does, and a deterministic error signal when contracts change rather than a silent runtime failure.
+The integration layer between services is where agent context quality degrades fastest. It's where business logic is buried under plumbing, where contracts are implicit, and where the agent reads the most to understand the least. Graftcode addresses this at the source by replacing that integration layer with typed interfaces that are accurate, minimal, and compile-time-enforced. The result for AI coding agents is threefold: [less to read per service interaction](https://graftcode.com/use-cases/ai-assisted-workflows), a more accurate representation of what each service actually does, and a deterministic error signal when contracts change rather than a silent runtime failure.
 
 ### **What an agent reads without Graftcode**
 
@@ -206,7 +206,7 @@ Graftcode Gateway runs the provider service; it spins up a runtime for the confi
 ./gg --projectKey <username>:<jwt_token> --modules <path-to-your-modules>
 ```
 
-The Gateway serves on port 80 (calls) and port 81 (Graftcode Vision, live documentation of all exposed methods, their signatures, and generated install commands for every supported language). It also exposes a Model Context Protocol (MCP) endpoint automatically for every hosted service, meaning an AI agent can call a service's methods directly through MCP, not just through an installed Graft, without any additional setup.
+The Gateway serves on port 80 (calls) and port 81 (Graftcode Vision, live documentation of all exposed methods, their signatures, and generated install commands for every supported language). It also exposes a [Model Context Protocol (MCP) endpoint](https://graftcode.com/blog/mcp-server-vs-api) automatically for every hosted service, meaning [an AI agent can call a service's methods directly](https://graftcode.com/blog/ai-agent-architecture) through MCP, not just through an installed Graft, without any additional setup.
 
 **Graft** is a strongly typed interface generated inside the calling service, installed via a standard package manager. The install command is generated by Graftcode Vision at `http://<provider-host>:81/GV`:
 
