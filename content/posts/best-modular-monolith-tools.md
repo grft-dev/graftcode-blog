@@ -1,6 +1,8 @@
 ---
 title: 'Best Modular Monolith Tools: 10 Options for Enforcing Boundaries and Extracting Services'
 slug: best-modular-monolith-tools
+date: 2026-12-01T12:49:11.648Z
+dateModified: 2026-12-01T12:48:51.357Z
 author: Adam Wasielewski
 readingTime: 22
 coverImage: /uploads/best-modular-monolith-tools/image13.webp
