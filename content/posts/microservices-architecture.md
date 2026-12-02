@@ -104,7 +104,7 @@ Synchronous communication means Service A sends a request and waits for Service 
 
 **REST over HTTP** is the most common approach. Easy to implement, human-readable, and works across virtually every language and toolchain. The downside is that it's loosely typed by default, without an enforced schema; API drift is a real risk. One team renames a field in their response payload, and the consuming service starts throwing NullPointerExceptions in production with no compile-time warning.
 
-**gRPC** uses Protocol Buffers for a strongly typed, binary-serialized contract. The .proto file is an enforced schema; if a field changes, the consuming service fails at compile time, rather than at runtime. It's significantly faster than REST and better suited for high-throughput internal service communication where both sides of the call are under your control.
+**gRPC** uses Protocol Buffers for a strongly typed, binary-serialized contract. The .proto file is an enforced schema; if a field changes, the consuming service fails at compile time, rather than at runtime. It's significantly faster than REST and better suited for high-throughput internal service communication where both sides of the call are under your control. If you are choosing between the two for a new service, our [gRPC vs REST decision guide](https://graftcode.com/blog/grpc-vs-rest) walks through where each one fits.
 
 | **Property**    | **REST**                      | **gRPC**                       |
 | --------------- | ----------------------------- | ------------------------------ |
@@ -143,7 +143,7 @@ The gRPC version surfaces a missing field or type mismatch at build time. The RE
 
 ### **Asynchronous Communication**
 
-Asynchronous communication means Service A publishes a message and moves on; Service B can be slow, restarting, or temporarily unavailable, and Service A keeps running. Kafka, RabbitMQ, and AWS SQS are the primary tools.
+[Asynchronous communication](https://graftcode.com/blog/event-driven-architecture) means Service A publishes a message and moves on; Service B can be slow, restarting, or temporarily unavailable, and Service A keeps running. [Kafka, RabbitMQ](https://graftcode.com/blog/kafka-vs-rabbitmq), and [AWS SQS](https://graftcode.com/blog/amazon-sqs-request-reply-microservices) are the primary tools.
 
 In an agentic system, this pattern maps directly to how multi-step workflows should be structured. An orchestrator publishes a tool.invoked event, the tool execution service picks it up, processes it, and publishes a tool.completed the event back. Neither service is blocked waiting on the other. Each step runs at its own pace, and failures in one step don't cascade into the others.
 
@@ -215,7 +215,7 @@ Without this, a single slow inference response holds the calling service's threa
 
 ### **Strangler Fig**
 
-The Strangler Fig is the only reliable way to migrate from a monolith to microservices without a big-bang rewrite. In practice: put a routing layer in front of the monolith, extract one capability with clear boundaries into a standalone service, route traffic for that capability to the new service, and repeat incrementally until the monolith is hollowed out.
+[The Strangler Fig](https://graftcode.com/blog/legacy-modernization) is the only reliable way to migrate from a monolith to microservices without a [big-bang rewrite](https://graftcode.com/blog/legacy-system-modernization). In practice: put a routing layer in front of the monolith, extract one capability with clear boundaries into a standalone service, route traffic for that capability to the new service, and repeat incrementally until the monolith is hollowed out.
 
 The monolith keeps running throughout. Each extraction is independently deployable and reversible, with no coordinated cutover or flag day. This maps directly to how Graftcode handles the monolith-to-microservice transition, which later sections cover in detail.
 
@@ -290,7 +290,7 @@ In an agentic system, this gets more complex. When an AI agent calls a tool exec
 
 ### **The API plumbing tax**
 
-Every inter-service communication contract requires client code on the consuming end, HTTP clients, request and response DTOs, serialization handling, versioning, and keeping everything in sync as the provider evolves. Across dozens of service pairs, this becomes a significant ongoing engineering cost. Backend engineering team surveys consistently show 30-40% of engineering time going not to business logic but to this integration layer: writing integration code, updating client SDKs, chasing DTO drift, and debugging version mismatches.
+Every inter-service communication contract requires client code on the consuming end, HTTP clients, request and response DTOs, serialization handling, versioning, and keeping everything in sync as the provider evolves. Across dozens of service pairs, this becomes a significant ongoing engineering cost. Backend engineering team surveys consistently show 30-40% of engineering time going not to business logic but to [this integration layer](https://graftcode.com/blog/microservice-integration): writing integration code, updating client SDKs, chasing DTO drift, and debugging version mismatches.
 
 For teams using AI coding assistants, this overhead compounds further. REST and gRPC integrations fill the codebase with HTTP clients, DTOs, stub files, and proto definitions, all of which consume AI context window space that could be used for business logic. According to Graftcode's founder, eliminating the integration layer reduces token usage by 30-60% on integration-heavy services, directly improving the accuracy and success rate of AI-generated changes.
 
@@ -306,7 +306,7 @@ Graftcode is built specifically to eliminate that cost.
 
 ![](/uploads/microservices-architecture/image2.png)
 
-The diagram above shows how a Graftcode-assisted migration unfolds across three stages. In Stage 1, all modules run in-process inside a single monolith. In Stage 2, the Orders service is extracted, and the Graftcode Gateway runs alongside it, exposing its public methods. The remaining monolith installs a Graft (strongly-typed interface) and controls whether the call runs in-memory or remotely via GraftConfig, set via an environment variable or a config file. In Stage 3, every service has its own Gateway, and the calling service has a separate Graft for each service, each configured independently. No central router, each Graft connects directly to its own Gateway.
+The diagram above shows how a [Graftcode-assisted migration](https://graftcode.com/use-cases/monolith-to-microservices) unfolds across three stages. In Stage 1, all modules run in-process inside a single monolith. In Stage 2, the Orders service is extracted, and the Graftcode Gateway runs alongside it, exposing its public methods. The remaining monolith installs a Graft (strongly-typed interface) and controls whether the call runs in-memory or remotely via GraftConfig, set via an environment variable or a config file. In Stage 3, every service has its own Gateway, and the calling service has a separate Graft for each service, each configured independently. No central router, each Graft connects directly to its own Gateway.
 
 ### **What Graftcode Actually Does**
 
@@ -387,7 +387,7 @@ The integration tax is one of the most consistent and underappreciated drags on 
 
 ## Conclusion: The Integration Layer Is Where Microservices Succeed or Fail
 
-Getting the architecture right, correct service boundaries, the right communication patterns, and the defensive patterns that contain failures is necessary but not sufficient. The teams that run microservices successfully at scale are the ones that treat the operational and integration layer with the same engineering seriousness as the architecture itself. The ones that don't end up with a distributed monolith that's harder to debug, harder to deploy, and slower to build on than what they started with.
+Getting the architecture right, correct service boundaries, the right communication patterns, and the defensive patterns that contain failures is necessary but not sufficient. The teams that run microservices successfully at scale are the ones that treat the operational and integration layer with the same engineering seriousness as the architecture itself. The ones that don't end up with a [distributed monolith](https://graftcode.com/blog/distributed-monolith) that's harder to debug, harder to deploy, and slower to build on than what they started with.
 
 The integration tax is where most of that failure accumulates, quietly, sprint by sprint, until 30-40% of engineering capacity is going to integration code instead of product. [Graftcode](https://www.graftcode.com) removes that cost at the layer where it actually lives. To get started, explore [Graftcode](https://www.graftcode.com) or go straight to the [Graftcode Academy](https://academy.graftcode.com) to wire up your first service in minutes.
 
