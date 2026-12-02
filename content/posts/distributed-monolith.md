@@ -74,7 +74,7 @@ A catalog service that still depends on the same shared tables as the orders ser
 
 When multiple services read from and write to the same database tables, the database becomes the hidden coupling layer. Renaming a field in the orders table requires coordinated changes across every service that reads it, regardless of how cleanly those services are otherwise structured.
 
-Schema changes become system-wide events. Teams coordinate releases around database migrations. The database owns the system's behavior in ways that the service boundaries don't reflect. No amount of service extraction fixes this; it has to be addressed at the data ownership level.
+Schema changes become system-wide events. Teams coordinate releases around database migrations. The database owns the system's behavior in ways that the [service boundaries](https://graftcode.com/blog/microservices-architecture) don't reflect. No amount of service extraction fixes this; it has to be addressed at the data ownership level.
 
 ### **Shared libraries that become hidden monoliths**
 
@@ -92,7 +92,7 @@ This is the least-discussed cause and the one that compounds fastest. Every cros
 * Serialization and deserialization logic in both services
 * Manual versioning when either side changes
 
-That integration code is tightly coupled by design. A field rename in the provider breaks the caller at runtime with no compile-time warning. The integration layer recreates exactly the coupling that extraction was supposed to remove, just invisibly, across a network boundary. And as the number of service pairs grows, the integration surface grows quadratically.
+That integration code is tightly coupled by design. A field rename in the provider breaks the caller at runtime with no compile-time warning. [The integration layer](https://graftcode.com/blog/microservice-integration) recreates exactly the coupling that extraction was supposed to remove, just invisibly, across a network boundary. And as the number of service pairs grows, the integration surface grows quadratically.
 
 ## How to Diagnose a Distributed Monolith
 
@@ -138,15 +138,15 @@ This is the hardest fix operationally; data migrations are high-risk and slow. B
 
 This is where most teams stop short. Even with clean domain boundaries and separate databases, integration code between services can recreate tight coupling if it isn't addressed deliberately.
 
-The integration layer problem is both an architecture problem and a tooling problem. The pattern choices, Strangler Fig, Branch by Abstraction, and Anti-Corruption Layer, handle Layers 1 and 2 by defining where boundaries should sit and how to migrate toward them incrementally. But even with the right boundaries in place, the tooling used to implement cross-service calls determines whether those boundaries stay clean or quietly accumulate the same coupling that extraction was supposed to remove. Layer 3 needs both: the right boundary decisions and the right contract enforcement mechanism.
+The integration layer problem is both an architecture problem and a tooling problem. The pattern choices, [Strangler Fig](https://graftcode.com/blog/legacy-modernization), Branch by Abstraction, and Anti-Corruption Layer, handle Layers 1 and 2 by defining where boundaries should sit and how to migrate toward them incrementally. But even with the right boundaries in place, the tooling used to implement cross-service calls determines whether those boundaries stay clean or quietly accumulate the same coupling that extraction was supposed to remove. Layer 3 needs both: the right boundary decisions and the right contract enforcement mechanism.
 
 Three options exist:
 
-**gRPC**: enforced contracts via `.proto` files, with compile-time interface validation through generated stubs. Protocol Buffers support backward-compatible field evolution; adding optional fields doesn't break existing consumers, and code generation is typically automated as part of the build pipeline rather than a manual step per change. The maintenance overhead is real but manageable: teams maintain `.proto` definitions as the source of truth, and interface drift surfaces at compile time rather than at runtime. The tradeoff is that proto files are a separate artifact to maintain alongside the service code, and in systems with many service pairs across multiple languages, keeping that surface consistent requires discipline.
+**[gRPC](https://graftcode.com/blog/grpc-vs-rest)**: enforced contracts via `.proto` files, with compile-time interface validation through generated stubs. Protocol Buffers support backward-compatible field evolution; adding optional fields doesn't break existing consumers, and code generation is typically automated as part of the build pipeline rather than a manual step per change. The maintenance overhead is real but manageable: teams maintain `.proto` definitions as the source of truth, and interface drift surfaces at compile time rather than at runtime. The tradeoff is that proto files are a separate artifact to maintain alongside the service code, and in systems with many service pairs across multiple languages, keeping that surface consistent requires discipline.
 
-**Event-driven**: async decoupling via a broker removes synchronous dependency entirely. Works well for fan-out, audit trails, and workloads that don't need an immediate response. Adds broker infrastructure overhead and doesn't suit request-reply patterns where the caller needs an answer before proceeding.
+**[Event-driven](https://graftcode.com/blog/event-driven-architecture)**: async decoupling via a broker removes synchronous dependency entirely. Works well for fan-out, audit trails, and workloads that don't need an immediate response. Adds broker infrastructure overhead and doesn't suit request-reply patterns where the caller needs an answer before proceeding.
 
-**Graftcode**: installs a strongly typed Graft via the package manager. No `.proto` files, no manual code generation step. The Graft mirrors the provider service's public interface exactly. Interface changes surface as the package updates at compile time.
+**Graftcode**: installs a strongly typed Graft via the package manager. No `.proto` files, no manual code generation step.  The Graft mirrors the provider service's public interface exactly. Interface changes surface as the package updates at compile time.
 
 ## How Graftcode Reduces the Integration Layer Coupling and Contract Drift
 
@@ -239,7 +239,7 @@ const result = await OrderProcessor.processOrder(orderId, customerId);
 
 ### **GraftConfig as a distributed monolith prevention mechanism**
 
-GraftConfig's in-memory-to-remote switch maps directly to the migration path. Modules run in-process within a modular monolith during development `(GraftConfig.host =` `"inMemory"`), using the same calling code that will eventually run remotely. When a module is extracted into its own service, a single environment variable change in the calling service's GraftConfig points it to the deployed Gateway with no code change required.
+GraftConfig's in-memory-to-remote switch [maps directly to the migration path](https://graftcode.com/use-cases/monolith-to-microservices). Modules run in-process within a modular monolith during development `(GraftConfig.host =` `"inMemory"`), using the same calling code that will eventually run remotely. When a module is extracted into its own service, a single environment variable change in the calling service's GraftConfig points it to the deployed Gateway with no code change required.
 
 This means the integration contract is enforced from the start of the project, not retrofitted after the distributed monolith has already formed. Every cross-module call is a typed interface, every change surfaces at compile time, and the coupling that builds up invisibly in traditional integration code doesn't have room to form.
 
