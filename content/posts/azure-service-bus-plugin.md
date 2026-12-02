@@ -27,7 +27,7 @@ Every team that puts Azure Service Bus in front of a service does so for the sam
 
 ## What Is Azure Service Bus
 
-Azure Service Bus is a managed message broker; it sits between services, accepting messages from a producer and delivering them to a consumer, without either side needing to be online or reachable at the same moment. It supports two core patterns: **queues**, where each message goes to exactly one consumer, and **topics with subscriptions**, where each message can go to multiple independent consumers, each with their own subscription.
+Azure Service Bus is a [managed message broker](https://graftcode.com/blog/kafka-vs-rabbitmq); it sits between services, accepting messages from a producer and delivering them to a consumer, without either side needing to be online or reachable at the same moment. It supports two core patterns: **queues**, where each message goes to exactly one consumer, and **topics with subscriptions**, where each message can go to multiple independent consumers, each with their own subscription.
 
 Teams reach for it for the same reason they choose any managed broker: reliable delivery, durability, and platform-handled ordering, without running that infrastructure themselves. What it doesn't hand you is the code that turns a delivered message into an actual method call with a typed result; the consuming team still has to write that.
 
@@ -88,7 +88,7 @@ None of this shows up on an architecture diagram. It shows up in how long it tak
 
 ## A Cleaner Approach: The Service Bus Plugin
 
-Graftcode is a runtime-level integration platform, and its Azure Service Bus plugin lets a Graft call route through Service Bus without writing any session or correlation code by hand. The architecture underneath is the same three pieces Graftcode uses everywhere: a **Graft**, a strongly typed interface installed via a package manager that mirrors the provider's public methods; **GraftConfig**, an internal class of each Graft that decides whether a call runs in-process or through a configured transport; and the **Graftcode Gateway**, which runs and hosts the provider service itself.
+Graftcode is a runtime-level integration platform, and its Azure Service Bus plugin lets a Graft call route through Service Bus without writing any session or correlation code by hand. The architecture underneath is [the same three pieces Graftcode uses everywhere](https://graftcode.com/blog/start-grafting-with-graftcode): a **Graft**, a strongly typed interface installed via a package manager that mirrors the provider's public methods; **GraftConfig**, an internal class of each Graft that decides whether a call runs in-process or through a configured transport; and the **Graftcode Gateway**, which runs and hosts the provider service itself.
 
 On top of that, the plugin offers two modes, set purely by configuration: request/reply over queues for methods that return something, and one-way over a topic for methods that don't.
 
@@ -118,7 +118,7 @@ graft.nuget.PhysicsCalculator.GraftConfig.SetConfig("""
 
 Everything the earlier snippet did by hand now happens inside the plugin. Session generation reuses the request's own correlation ID, confirmed directly from the plugin's source, and the reply receiver attaches a `com.microsoft:session-filter` scoped to that session, the same filter symbol the official .NET and Java SDKs use. Matching is a little more forgiving than a single rigid field too; either the correlation ID or the message ID is accepted. A server-side failure reaches the caller the same way a local exception would: the response's first byte doubles as a sentinel; `0xFF` means everything after it is an error message, thrown client-side as a native exception; anything else means a normal response.
 
-The one-way mode skips sessions and correlation entirely, since there's no reply expected. A client publishes to a topic and returns immediately, and the server consumes from a topic subscription without sending anything back. Multiple subscriptions on the same topic each receive their own independent copy of the message; this is native pub/sub, not something built on top of the plugin.
+The one-way mode skips sessions and correlation entirely, since there's no reply expected. A client publishes to a topic and returns immediately, and the server consumes from a topic subscription without sending anything back. Multiple subscriptions on the same topic each receive their own independent copy of the message; this is native pub/sub, not something built on top of the plugin. The same plugin approach is available for [Amazon SQS](https://graftcode.com/blog/amazon-sqs-request-reply-microservices) and [Google Cloud Pub/Sub](https://graftcode.com/blog/pubsub-request-reply-microservices) if part of your stack runs on AWS or Google Cloud.
 
 ## How This Fits What You Already Have
 
