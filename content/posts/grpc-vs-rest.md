@@ -48,7 +48,7 @@ return response.json()
 
 Any HTTP client works, no generated code, no special tooling. That universality is REST's core strength.
 
-The weakness is contract enforcement. Nothing stops a provider from renaming `max_tokens` to `max_new_tokens`, the calling service finds out at runtime as a silent null or a `KeyError`. OpenAPI specs help document the interface, but keeping client and server in sync is still a manual process.
+The weakness is contract enforcement. Nothing stops a provider from renaming `max_tokens` to `max_new_tokens`, the calling service finds out at runtime as a silent null or a `KeyError`. OpenAPI specs help document the interface, but keeping client and server in sync is still a manual process. Our [comparison of API integration platforms](https://graftcode.com/blog/api-integration-platform) looks at how REST + OpenAPI, gRPC, Buf Connect and tRPC each handle keeping client and server in sync.
 
 * **Transport:** HTTP/1.1
 * **Payload:** JSON, human-readable, easy to debug
@@ -125,7 +125,7 @@ The table above compares protocol features. What it doesn't show is the executio
 | **Framework overhead** | Middleware pipeline         | Buffer management            | No web framework, no protocol adapter, no handler chain                 |
 | **Business logic**     | Runs after all of the above | Runs after all of the above  | Runs with minimal preamble                                              |
 
-REST and gRPC both integrate above the runtime, REST at the web framework level, gRPC at the protocol level. Every call passes through this stack regardless of how simple the business logic is. Graftcode integrates at the runtime level, representing invocation intent directly as object graphs and executing using native runtime semantics. There are no controllers, no handlers, no protocol adapters. The execution path is shorter by design.
+REST and gRPC both integrate above the runtime, REST at the web framework level, gRPC at the protocol level. Every call passes through this stack regardless of how simple the business logic is. Graftcode integrates at the runtime level, representing invocation intent directly as object graphs and executing using native runtime semantics. There are no controllers, no handlers, no protocol adapters. The execution path is shorter by design. For a line-by-line view, see [gRPC vs Graftcode](https://graftcode.com/compare/grpc) and [REST vs Graftcode](https://graftcode.com/compare/rest).
 
 To make this concrete, here is what the full call path looks like for each protocol, from the moment the calling service makes a request to the moment business logic fires.
 
@@ -266,7 +266,7 @@ The difference in practice:
 | Bidirectional   | No, server push only               | Yes, native bidirectional streaming        |
 | Browser support | Native                             | Requires gRPC-Web proxy                    |
 
-For token streaming specifically, one direction, server to client, SSE works fine. For teams where gRPC-style server streaming is required, token output over a typed RPC stream, and bidirectional tool calls mid-request, gRPC is the most direct fit. Graftcode approaches streaming differently: through stateful service interactions, callbacks, and duplex communication, replacing WebSocket or SignalR patterns. The two models aren't equivalent, but Graftcode isn't a non-starter for event-driven or push-based patterns; it handles them through a different mechanism. Worth evaluating against your specific use case before ruling it out.
+For token streaming specifically, one direction, server to client, SSE works fine. For teams where gRPC-style server streaming is required, token output over a typed RPC stream, and bidirectional tool calls mid-request, gRPC is the most direct fit. Graftcode approaches streaming differently: through stateful service interactions, callbacks, and duplex communication, replacing WebSocket or SignalR patterns. The two models aren't equivalent, but Graftcode isn't a non-starter for [event-driven or push-based patterns](https://graftcode.com/blog/event-driven-architecture); it handles them through a different mechanism. Worth evaluating against your specific use case before ruling it out.
 
 ### **Browser and client compatibility**
 
@@ -333,7 +333,7 @@ gRPC is the right fit when:
 
 ## The Integration Maintenance Cost That Accumulates Regardless of Protocol
 
-Picking a protocol solves the transport question. What it doesn't solve is the integration maintenance work that sits on top of it, and that work accumulates with every service added to the system. Writing HTTP clients, keeping DTO schemas in sync, and managing stub regeneration can consume 30–40% of backend engineering time.
+Picking a protocol solves the transport question. What it doesn't solve is the [integration maintenance work](https://graftcode.com/blog/microservice-integration) that sits on top of it, and that work accumulates with every service added to the system. Writing HTTP clients, keeping DTO schemas in sync, and managing stub regeneration can consume 30–40% of backend engineering time.
 
 ### **What the integration code looks like with REST and gRPC**
 
@@ -484,7 +484,7 @@ Protocol decisions rarely happen in isolation; they depend on who the consumers 
 
 ### **Three common scenarios**
 
-**SaaS platform with a public API and third-party integrations**, REST is the right call. Browsers and third-party clients need zero setup to consume it. Flexibility and tooling compatibility outweigh any performance gains from switching protocols.
+**SaaS platform with a public API and third-party integrations**, REST is the right call. Browsers and third-party clients need zero setup to consume it. Flexibility and tooling compatibility outweigh any performance gains from [switching protocols](https://graftcode.com/blog/protocol-agnostic).
 
 **ML inference service called by multiple internal services**, gRPC fits well here. The interface is stable, call volume is high, latency matters, and you control both ends. The `.proto` maintenance cost is worth the strict contract and Protobuf performance at scale.
 
@@ -524,4 +524,4 @@ With REST, every service integration requires a hand-written HTTP client, DTO sc
 
 ### **7. Can Graftcode be used alongside existing REST or gRPC services during a microservices migration?**
 
-Yes, and this is one of the more practical use cases. GraftConfig controls whether a Graft call runs in-process or routes to a deployed remote service, switched via environment variable, config file, or directly on the Graft. During a monolith-to-microservices migration, a team can extract a service, run its Graftcode Gateway alongside it, and configure the calling code to run in-memory locally and remotely in staging and production, all without changing application code. Existing REST or gRPC services continue running unchanged; Graftcode doesn't require a full system migration and can be adopted incrementally, one service boundary at a time.
+Yes, and this is one of the more practical use cases. GraftConfig controls whether a Graft call runs in-process or routes to a deployed remote service, switched via environment variable, config file, or directly on the Graft. During a [monolith-to-microservices migration](https://graftcode.com/use-cases/monolith-to-microservices), a team can extract a service, run its Graftcode Gateway alongside it, and configure the calling code to run in-memory locally and remotely in staging and production, all without changing application code. Existing REST or gRPC services continue running unchanged; Graftcode doesn't require a full system migration and can be adopted incrementally, one service boundary at a time.
