@@ -41,7 +41,7 @@ You might have:
 * A Python AI module
 * A Java service
 * A legacy system that still runs something business-critical
-* A growing need to expose services to AI agents through MCP
+* A growing need to [expose services to AI agents](https://graftcode.com/blog/ai-agent-architecture) through MCP
 
 Traditionally, every connection requires extra integration work:
 
@@ -79,7 +79,7 @@ Expose public methods → install a Graft → call methods directly
 
 ![](/uploads/2.png)
 
-Under the hood, Graftcode uses **Hypertube™**, a native runtime communication layer based on binary messaging. It allows applications written in different languages to communicate directly, without forcing developers to build REST or gRPC layers first.
+Under the hood, Graftcode uses **Hypertube™**, a native runtime communication layer based on binary messaging. It allows applications written in different languages to communicate directly, without forcing developers to build [REST or gRPC layers](https://graftcode.com/blog/grpc-vs-rest) first.
 
 The developer experience is simple:
 
@@ -145,12 +145,12 @@ No duplicated DTOs.
 
 ## 🏛️ Evolutionary Architecture Without the Rewrite
 
-A common problem in software architecture is choosing too early between a monolith and microservices.
+A common problem in software architecture is choosing too early between [a monolith and microservices](https://graftcode.com/blog/microservices-architecture).
 
 Start with a monolith, and scaling later can be painful.\
 Start with microservices, and you may pay the operational cost before you need it.
 
-Graftcode supports a more evolutionary approach.
+Graftcode supports [a more evolutionary approach](https://graftcode.com/blog/legacy-modernization).
 
 You can:
 
@@ -174,7 +174,7 @@ APIs, clients, wrappers, schemas, and middleware increase complexity. They also 
 
 Graftcode helps by exposing clean, strongly typed methods directly.
 
-Even better, services exposed through Graftcode can also become available through **MCP**, making it easier for AI agents to call existing business logic without building another integration layer.
+Even better, services exposed through Graftcode can also become [available through **MCP**](https://graftcode.com/blog/mcp-hosting), making it easier for AI agents to call existing business logic without building another integration layer.
 
 This means your existing backend can become more AI-ready without rebuilding it around a new protocol from scratch.
 
