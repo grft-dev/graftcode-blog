@@ -39,9 +39,9 @@ An API lets your code call a service. An MCP server lets an AI application disco
 
 A service hosted on the Graftcode Gateway gets both: its methods stay callable as before and also appear as MCP tools at `http://<service-host>:81/mcp`.
 
-Every AI coding assistant, agent framework, and IDE integration released over the past two years has needed the same thing: a reliable way to reach outside its own context window and call real tools against real systems. Before the Model Context Protocol existed, that meant a custom integration for every pairing of AI application and data source, a combinatorial problem that got worse with every new tool an agent needed and every new client that wanted to use it. MCP standardized that connection into a single protocol, and it's now the default way an AI application discovers what a service can do and calls it.
+Every AI coding assistant, agent framework, and IDE integration released over the past two years has needed the same thing: a reliable way to reach outside [its own context window](https://graftcode.com/blog/context-engineering) and call real tools against real systems. Before the Model Context Protocol existed, that meant a custom integration for every pairing of AI application and data source, a combinatorial problem that got worse with every new tool an agent needed and every new client that wanted to use it. MCP standardized that connection into a single protocol, and it's now the default way an AI application discovers what a service can do and calls it.
 
-This piece looks at what actually goes into standing up an MCP server by hand, since "build an MCP server" has become the reflexive answer whenever a service needs to be reachable by an AI agent, whether or not that's the right amount of work for what's actually needed. It covers the genuine cases where a hand-written server earns its place, the more common case where it solves a problem that already has an answer, and the case where a service that's already hosted and running can skip the standalone server project entirely.
+This piece looks at what actually goes into standing up an MCP server by hand, since "build an MCP server" has become the reflexive answer whenever a service needs to be [reachable by an AI agent](https://graftcode.com/blog/ai-agent-architecture), whether or not that's the right amount of work for what's actually needed. It covers the genuine cases where a hand-written server earns its place, the more common case where it solves a problem that already has an answer, and the case where a service that's already hosted and running can skip the standalone server project entirely.
 
 ## What an MCP server adds on top of an API
 
@@ -132,7 +132,7 @@ http://<service-host>:81/mcp
 
 That's the same port 81 that serves Graftcode Vision, the live method documentation for that service. Access control works the same way here as it does for any other caller: a method a team hasn't exposed through the Gateway's access policies doesn't exist as far as a connected agent is concerned, so the same narrowing a team already applies to regular callers applies automatically to MCP tool visibility too. This is confirmed across JavaScript, Python, Ruby, PHP, Java, C#, Groovy, and Kotlin.
 
-This doesn't replace an existing REST or gRPC API a service already has; those can keep running exactly as they are. What it removes is the separate MCP server project a team would otherwise write purely to give an AI agent access to a service that's already hosted and already exposing its methods to everything else.
+This doesn't replace an existing [REST or gRPC API](https://graftcode.com/blog/grpc-vs-rest) a service already has; those can keep running exactly as they are. What it removes is the separate MCP server project a team would otherwise write purely to give an AI agent access to a service that's already hosted and already exposing its methods to everything else.
 
 [See how to take an MCP endpoint to production](https://www.graftcode.com/blog/mcp-hosting).
 
