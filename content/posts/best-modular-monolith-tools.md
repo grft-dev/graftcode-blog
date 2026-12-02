@@ -1,6 +1,7 @@
 ---
 title: 'Best Modular Monolith Tools: 10 Options for Enforcing Boundaries and Extracting Services'
 slug: best-modular-monolith-tools
+author: Adam Wasielewski
 readingTime: 22
 coverImage: /uploads/best-modular-monolith-tools/image13.webp
 excerpt: 'A comparison of 10 modular monolith tools that define modules, enforce boundaries in CI and make it easier to extract a service later, with pros, cons, pricing and a decision guide by stack.'
