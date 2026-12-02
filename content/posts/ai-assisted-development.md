@@ -30,10 +30,10 @@ Codebase shape, not prompting skill, decides how well AI-assisted development wo
 
 "AI-assisted development" now covers more ground than autocomplete. Four overlapping practices fall under the term:
 
-* **Inline code generation**: autocomplete and chat-based generation inside an IDE (Copilot, Cursor, Windsurf, Claude Code), reading surrounding files for context before suggesting code.
+* **Inline code generation**: autocomplete and chat-based generation inside an IDE (Copilot, Cursor, Windsurf, Claude Code), [reading surrounding files for context](https://graftcode.com/blog/context-engineering) before suggesting code.
 * **Agentic coding workflows**: an assistant planning a multi-step change, editing multiple files, running tests, and opening a pull request with limited human steering per step.
 * **AI-assisted code review**: bots reviewing diffs for bugs, style violations, or drift from established patterns before a human reviewer looks at it.
-* **Tool-calling agents (MCP-based)**: assistants that call live application methods as tools during a session, via the Model Context Protocol, not just read and write code.
+* **[Tool-calling agents](https://graftcode.com/blog/ai-agent-architecture) (MCP-based)**: assistants that call live application methods as tools during a session, via the Model Context Protocol, not just read and write code.
 
 Context is the resource all four consume the same way: how much of the codebase an assistant reads, and how accurately that code reflects the system right now. Distributed systems spend that resource fastest.
 
@@ -116,7 +116,7 @@ module.exports = { calculateOrder };
 
 No controller for the AI to generate. No client SDK to keep in sync. No validation schema duplicating what the function signature already says. The Graftcode Gateway hosts this service and exposes the annotated method to callers; on the calling side, a generated Graft, a strongly-typed interface installed via the calling service's package manager, is what actually gets invoked. Either way, the calling code and the AI reasoning about it only ever see the function signature.
 
-Graftcode's own before/after comparison shows this reduces code by roughly **60% and** **tokens** by 60% for the same feature. That's a reduction in codebase size and context-window usage, not a runtime performance claim; fewer tokens spent reading boilerplate means more context budget goes to the logic under review, and AI-generated pull requests stay close to the size of the real change instead of ballooning with repeated controller/DTO/client patterns across every touched service.
+Graftcode reports roughly **60% less code** and **[60% fewer tokens](https://graftcode.com/blog/ai-token-optimization)** for the same feature in its own before/after comparison. That's a reduction in codebase size and context-window usage, not a runtime performance claim; fewer tokens spent reading boilerplate means more context budget goes to the logic under review, and AI-generated pull requests stay close to the size of the real change instead of ballooning with repeated controller/DTO/client patterns across every touched service.
 
 ![](/uploads/ai-assisted-development/image3.png)
 
@@ -142,7 +142,7 @@ Autonomous agents make this distinction matter more than it did for human develo
 
 ## Best Practice 5: Give Agents a Clean Path to Call Real Code via MCP
 
-Tool-calling agents raise the same integration-layer problem one step removed. Getting an agent in Cursor or Claude to invoke application logic, not just read and suggest it, conventionally means hand-building an MCP server: schemas, wrapper handlers, and transport wiring, all kept in sync by hand whenever the underlying method changes.
+Tool-calling agents raise the same integration-layer problem one step removed. Getting an agent in Cursor or Claude to invoke application logic, not just read and suggest it, conventionally means [hand-building an MCP server](https://graftcode.com/blog/mcp-server-vs-api): schemas, wrapper handlers, and transport wiring, all kept in sync by hand whenever the underlying method changes.
 
 A fraud-risk scoring method makes this concrete. Say the method takes a transaction plus recent account history and returns a score with the reasons behind it:
 
@@ -184,7 +184,7 @@ await server.connect(transport);
 
 Every nested field in that schema, request, and response has to be manually mirrored and kept in sync whenever the underlying logic changes. That's a second integration layer, separate from the service's REST API and its calls to other services, built solely so an agent can reach one method.
 
-Graftcode's MCP support turns existing public methods into MCP tools directly, without a hand-built server in between:
+Graftcode's MCP support [turns existing public methods into MCP tools](https://graftcode.com/blog/mcp-hosting) directly, without a hand-built server in between:
 
 ```python
 class RiskEngine {
@@ -216,11 +216,11 @@ Feature flags and staged rollouts add a second layer of safety. AI-generated cha
 
 ## Best Practice 7: Structure Migrations So Agents Work Incrementally
 
-Monolith-to-microservices migrations attract a lot of AI-assisted work, since mechanical extraction is exactly the kind of task assistants handle well. A migration stays safe for an agent to touch only if it's broken into small, independently reversible steps.
+Monolith-to-microservices migrations attract a lot of AI-assisted work, since mechanical extraction is exactly the kind of task assistants handle well. A migration stays safe for an agent to touch only if it's broken into [small, independently reversible steps](https://graftcode.com/blog/legacy-system-modernization).
 
 ![](/uploads/ai-assisted-development/image5.png)
 
-Strangler Fig-style extraction fits this well: extract one service at a time, keep the monolith running throughout, and make each extraction reversible on its own. An agent, or a human directing one, takes one bounded extraction as a task, verifies it in isolation, and rolls it back without touching anything else in flight. A big-bang rewrite handed to an assistant has no such safe stopping point if something in the middle goes wrong.
+Strangler Fig-style extraction fits this well: extract one service at a time, keep the monolith running throughout, and make each extraction reversible on its own. An agent, or a human directing one, takes one bounded extraction as a task, verifies it in isolation, and rolls it back without touching anything else in flight. A big-bang rewrite handed to an assistant has no such safe stopping point if something in the middle goes wrong. See how this looks in practice in [AI-assisted workflows with Graftcode](https://graftcode.com/use-cases/ai-assisted-workflows).
 
 Earlier practices still apply inside each extraction step. The newly extracted service needs an explicit, generated contract rather than a hand-maintained one, and the calling code left in the monolith should switch between in-process and remote calls through configuration, not a rewrite.
 
