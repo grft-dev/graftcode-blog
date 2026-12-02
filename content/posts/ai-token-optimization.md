@@ -37,7 +37,7 @@ To reduce token usage in AI coding tools, cut what the model reads on every call
 7. Use prompt caching for context that repeats across calls, if you call the model's API directly.
 8. [Remove the integration code the agent rereads on every visit](#how-graftcode-reduces-the-token-footprint-of-integration-code).
 
-Most conversations about making AI coding tools "more efficient" focus on the prompt: shorter instructions, better examples, tighter formatting. That's real, but it's a small lever compared to the one nobody adjusts: how much of a codebase's actual content is integration plumbing that has nothing to do with the task at hand and gets re-read, re-parsed, and re-paid for every time a tool touches it.
+Most conversations about making [AI coding tools](https://graftcode.com/blog/ai-assisted-development) "more efficient" focus on the prompt: shorter instructions, better examples, tighter formatting. That's real, but it's a small lever compared to the one nobody adjusts: how much of a codebase's actual content is integration plumbing that has nothing to do with the task at hand and gets re-read, re-parsed, and re-paid for every time a tool touches it.
 
 This guide starts with what a token actually is and what it costs, then works through why bigger context windows don't solve the problem the way they're marketed to, and ends with the specific architectural pattern, reducing the integration surface between services, that cuts token usage at the source rather than trying to compress or summarize it away after the fact.
 
@@ -71,7 +71,7 @@ The practical implication for AI coding tools: every token of integration boiler
 
 ## Where Token Waste Actually Accumulates in a Codebase
 
-Integration code between services is the most consistent offender. When Service A calls Service B over REST, the codebase typically includes an HTTP client, a DTO class matching the expected request and response shape, serialization and deserialization logic, and error handling for network failures, none of which describes what the services actually do for the business.
+[Integration code between services](https://graftcode.com/blog/microservice-integration) is the most consistent offender. When Service A calls Service B over REST, the codebase typically includes an HTTP client, a DTO class matching the expected request and response shape, serialization and deserialization logic, and error handling for network failures, none of which describes what the services actually do for the business.
 
 ```python
 # What an AI coding tool has to read to understand one cross-service call
@@ -99,7 +99,7 @@ result = OrderProcessor.process_order(order_id, customer_id)
 
 One line communicates the same callable surface, no endpoint path, no HTTP verb, no request schema to infer, no response shape to guess at. For a coding tool, that's the difference between reading one line to understand a service interaction and reading several files to reconstruct that understanding by inference.
 
-This isn't just true of the example above. Graftcode reports a 60% reduction in tokens and 60% less code across typical service integrations, consistent with the idea that in a typical service call, roughly 60% of the code is integration boilerplate and the remaining 40% is the business logic that actually matters.
+This isn't just true of the example above. Graftcode reports a [60% reduction in tokens](https://graftcode.com/use-cases/ai-assisted-workflows) and 60% less code across typical service integrations, consistent with the idea that in a typical service call, roughly 60% of the code is integration boilerplate and the remaining 40% is the business logic that actually matters.
 
 This compounds specifically for AI coding agents that operate across a session rather than a single query. If an agent re-reads the same integration file five times across a multi-step task, once to understand the call, again after making a change elsewhere, again to verify behavior, the token cost of that boilerplate is paid five times over, not once.
 
@@ -126,7 +126,7 @@ Graftcode is a cross-runtime communication layer. Services call each other's pub
 ./gg --projectKey <your-project-key> --modules ./order_processor.py
 ```
 
-The Gateway serves calls on port 80 and Graftcode Vision (live documentation of every exposed method) on port 81, by default. Every hosted service also becomes an MCP (Model Context Protocol) endpoint automatically, at `http://<service-host>:81/mcp`, no separate server, tool registration, or schema definitions required, so an AI coding tool using MCP can call the service directly without an installed Graft.
+The Gateway serves calls on port 80 and Graftcode Vision (live documentation of every exposed method) on port 81, by default. Every hosted service also becomes an [MCP (Model Context Protocol) endpoint](https://graftcode.com/blog/mcp-hosting) automatically, at `http://<service-host>:81/mcp`, no separate server, tool registration, or schema definitions required, so an AI coding tool using MCP can call the service directly without an installed Graft.
 
 **Graft** is a strongly typed interface, installed via a package manager, that mirrors the provider's public methods exactly: names, argument types, return types. Graftcode supports 20 programming languages across 10 package managers.
 
