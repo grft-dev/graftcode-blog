@@ -53,7 +53,7 @@ A build that avoids it has three jobs. It links as much as possible into the plu
 
 ## How the graftcode-extensions Repository Is Organized
 
-The repository holds five plugins in separate folders: RabbitMQ, Azure Service Bus, Kafka, Amazon SQS, and Google Cloud Pub/Sub. Each has its own CMakeLists.txt, its own tests, and its own list of dependencies. A cmake/ folder next to them under communication-plugins/ holds the code they share, and a single release workflow builds all of them.
+The repository holds five plugins in separate folders: [RabbitMQ](https://graftcode.com/blog/kafka-vs-rabbitmq), [Azure Service Bus](https://graftcode.com/blog/azure-service-bus-plugin), Kafka, [Amazon SQS](https://graftcode.com/blog/amazon-sqs-request-reply-microservices), and [Google Cloud Pub/Sub](https://graftcode.com/blog/pubsub-request-reply-microservices). Each has its own CMakeLists.txt, its own tests, and its own list of dependencies. A cmake/ folder next to them under communication-plugins/ holds the code they share, and a single release workflow builds all of them.
 
 | File                                                | Job it does                                                                          |
 | :-------------------------------------------------- | :----------------------------------------------------------------------------------- |
