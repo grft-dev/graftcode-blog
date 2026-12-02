@@ -38,7 +38,7 @@ A message broker sits between services and changes the failure model to address 
 * **Buffering:** The broker holds messages when consumers are slow or temporarily unavailable.
 * **Fan-out:** One message can reach many independent consumers without the producer knowing about any of them.
 
-At the simplest level, an event-driven system has three main roles:
+At the simplest level, an [event-driven system](https://graftcode.com/blog/event-driven-architecture) has three main roles:
 
 | Role     | Responsibility                        | Example                                               |
 | -------- | ------------------------------------- | ----------------------------------------------------- |
@@ -52,7 +52,7 @@ Kafka and RabbitMQ both serve as brokers. What differs is the architecture under
 
 ![](/uploads/kafka-vs-rabbitmq/image4.png)
 
-Kafka is a distributed, append-only log, not a traditional message queue. When a producer sends a message to Kafka, it gets written to a topic, specifically, to one of that topic's partitions. Partitions are ordered, immutable sequences of records stored on disk. Kafka doesn't push messages to consumers; consumers pull from partitions at their own pace, tracking their position with an offset. When a consumer processes a message, nothing is deleted. The message stays in the log until the configured retention period expires.
+Kafka is a distributed, append-only log, not a [traditional message queue](https://graftcode.com/compare/queues). When a producer sends a message to Kafka, it gets written to a topic, specifically, to one of that topic's partitions. Partitions are ordered, immutable sequences of records stored on disk. Kafka doesn't push messages to consumers; consumers pull from partitions at their own pace, tracking their position with an offset. When a consumer processes a message, nothing is deleted. The message stays in the log until the configured retention period expires.
 
 This architecture has specific consequences:
 
@@ -213,7 +213,7 @@ for message in consumer:
 
 Every field name must match the notification service's expected schema exactly. If the Node.js team renames `orderId` to `order_id` on its side, the request from the Python consumer either gets rejected by validation or has the field silently ignored, depending on how the notification service handles unrecognized fields, with no compile-time signal either way.
 
-Graftcode removes the need to hand-write this. The walkthrough below uses Graftcode's default transport, a direct connection from the Graft to the target service's Gateway, independent of whichever broker delivered the original message. Three steps replace the integration layer with a typed call.
+Graftcode removes the need to hand-write this. The walkthrough below uses Graftcode's default transport, a direct connection from the Graft to the target service's Gateway, independent of whichever broker delivered the original message. Three steps replace [the integration layer](https://graftcode.com/blog/microservice-integration) with a typed call.
 
 #### **Step 1: Start the Gateway alongside the notification service**
 
@@ -307,7 +307,8 @@ Kafka handles the streaming backbone for high-volume event pipelines; RabbitMQ h
 Neither Kafka nor RabbitMQ nor Graftcode is the right answer for every team:
 
 * **Redis Streams:** An append-only log structure with consumer groups and replay support, distinct from Redis's separate Pub/Sub feature, which has no persistence or replay. A good fit for teams already running Redis who need lightweight streaming without deploying a dedicated broker.
-* **AWS SNS + SQS / Google Pub/Sub:** Teams on managed cloud infrastructure who don't want to operate a broker cluster
+* **[AWS SNS + SQS](https://graftcode.com/blog/amazon-sqs-request-reply-microservices) / [Google Pub/Sub](https://graftcode.com/blog/pubsub-request-reply-microservices):** Teams on managed cloud infrastructure who don't want to operate a broker cluster
+* **[Azure Service Bus](https://graftcode.com/blog/azure-service-bus-plugin)**: Teams on Microsoft Azure who want a managed broker with sessions for request/reply.
 * **NATS:** Ultra-low latency, edge computing, IoT scenarios where NATS's lightweight footprint matters
 * **Direct HTTP:** Still the right call for simple internal APIs where typing discipline and maintenance overhead aren't problems
 
