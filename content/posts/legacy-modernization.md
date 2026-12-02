@@ -22,7 +22,7 @@ seo:
 * A good first extraction candidate has no shared database tables, synchronous-only callers, externally managed state, a narrow interface, and existing test coverage; most modernization failures trace back to skipping this checklist.
 * Graftcode doesn't change which pattern is right for a given situation. It changes the cost of executing whichever pattern you pick by replacing the HTTP clients, DTOs, and manual versioning each pattern otherwise requires with a strongly typed Graft installed via a package manager.
 
-*If you're still deciding whether to modernize incrementally at all, or want the safety-focused case for why rewrites tend to fail, start with [Legacy Modernization Without Rewriting: How to Extend Existing Systems Safely](https://www.graftcode.com/blog/legacy-system-modernization).*
+If you're still deciding whether to modernize incrementally at all, or want the safety-focused case for why rewrites tend to fail, start with [legacy system modernization](https://graftcode.com/blog/legacy-system-modernization).
 
 Most legacy systems don't fail suddenly. They accumulate friction, longer release cycles, fragile cross-module dependencies, and rising operational risk until a simple change takes three times as long as it should. At that point, a full rewrite starts to look appealing, and teams that have already decided against that path still have real decisions ahead of them: which pattern to use, where to start, and what mistakes will quietly derail progress even when the pattern itself is sound.
 
@@ -38,14 +38,14 @@ Legacy modernization covers a spectrum of approaches:
 
 * **Replatforming**: moving the existing system to new infrastructure (cloud, containers) without changing the code. Lowest risk, lowest reward.
 * **Refactoring**: restructuring internal code without changing external behavior. Improves maintainability but doesn't address architectural constraints.
-* **Re-architecting**: changing the system's structure, typically from monolith to services, while preserving core business logic. Higher risk, higher reward.
+* **Re-architecting**: changing the system's structure, typically [from monolith to services](https://graftcode.com/blog/microservices-architecture), while preserving core business logic. Higher risk, higher reward.
 * **Replacing**: rewriting from scratch. Highest risk, justified only when the existing system is fundamentally unsalvageable.
 
 Most teams attempting modernization sit somewhere between re-architecting and replacing, and the patterns in this guide address that space specifically: moving toward a more flexible, independently deployable architecture while keeping the system live and delivering value throughout.
 
 ## Why Legacy Systems Are Harder to Modernize Than They Look
 
-Legacy systems are hard to modernize not because the code is bad, but because the coupling is invisible until you try to move something. Every module that looks self-contained turns out to have tendrils reaching into shared databases, shared utility libraries, and implicit runtime contracts that were never documented.
+Legacy systems are hard to modernize not because the code is bad, but because [the coupling is invisible](https://graftcode.com/blog/distributed-monolith) until you try to move something. Every module that looks self-contained turns out to have tendrils reaching into shared databases, shared utility libraries, and implicit runtime contracts that were never documented.
 
 Three failure patterns repeat across modernization projects regardless of team size or stack, each with a distinct root cause:
 
@@ -55,7 +55,7 @@ Three failure patterns repeat across modernization projects regardless of team s
 
 **Integration cost exceeding extraction value.** A Python data service extracted from a Java monolith is clean on its own. The problem is bridging it back to the monolith requires a Java HTTP client, a DTO mapping layer, a versioning strategy, and error handling for network failures the original in-process call never had. The extracted service took two weeks to build. The bridge took three. Multiply that across five more extractions in three languages, and the integration overhead consumes every hour the extraction was supposed to save.
 
-The third failure mode is the most common and the least discussed. The pattern is fine. The integration layer is where teams lose momentum.
+The third failure mode is the most common and the least discussed. The pattern is fine. [The integration layer](https://graftcode.com/blog/microservice-integration) is where teams lose momentum.
 
 ![](/uploads/legacy-modernization/image2.png)
 
@@ -105,7 +105,7 @@ Branch by Abstraction introduces an interface layer inside the monolith before e
 
 This matters most when a module is called from dozens of places within the monolith; updating every call site individually would be disruptive in its own right, independent of the extraction itself.
 
-Graftcode fits naturally here without replacing the pattern itself. Branch by Abstraction is still the developer's own interface; call sites stay stable while the underlying implementation is swapped out from under them. What changes is what sits behind that interface: instead of a hand-written client calling the legacy code directly, the interface's implementation can be a Graft, a generated client that points to either a local or remote target. Switching that target from in-memory to remote, the actual monolith-to-microservice cutover, is a `GRAFT_CONFIG` change, not a code change, and it's independent of the abstraction layer itself. The interface you introduced for Branch by Abstraction is what keeps callers stable; GraftConfig is what controls where the calls actually go once they're behind it.
+Graftcode fits naturally here without replacing the pattern itself. Branch by Abstraction is still the developer's own interface; call sites stay stable while the underlying implementation is swapped out from under them. What changes is what sits behind that interface: instead of a hand-written client calling the legacy code directly, the interface's implementation can be a Graft, a generated client that points to either a local or remote target. Switching that target from in-memory to remote, the actual [monolith-to-microservice cutover](https://graftcode.com/use-cases/monolith-to-microservices), is a `GRAFT_CONFIG` change, not a code change, and it's independent of the abstraction layer itself. The interface you introduced for Branch by Abstraction is what keeps callers stable; GraftConfig is what controls where the calls actually go once they're behind it.
 
 ### **Use Parallel Run when behavioral correctness has to be validated under real traffic**
 
