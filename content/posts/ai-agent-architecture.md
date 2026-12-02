@@ -33,7 +33,7 @@ A distributed system is a collection of independent processes, usually called se
 
 This is different from a monolith, where all of that logic runs in a single process. In a monolith, one module calls another through a function call: fast, synchronous, and if something goes wrong, the stack trace tells you exactly where. In a distributed system, that same interaction crosses a network boundary, and everything that can go wrong with a network call now applies: timeouts, dropped connections, partial responses, one slow service blocking everything waiting on it.
 
-Teams build distributed systems anyway because the tradeoffs, done well, are worth it:
+Teams build [distributed systems](https://graftcode.com/blog/microservices-architecture) anyway because the tradeoffs, done well, are worth it:
 
 | Features             | Monolith                           | Distributed system                                          |
 | -------------------- | ---------------------------------- | ----------------------------------------------------------- |
@@ -55,7 +55,7 @@ This compounds mathematically, not just anecdotally. If each step in a workflow 
 
 None of this is really about the model failing to reason. It's about what the model has to infer at every single hop across a distributed system, and how much room there is for that inference to be subtly, silently wrong before anything catches it.
 
-This is a different problem from AI *coding* agents that read and edit a codebase before anything ships. Here, the agent is *operating* the distributed system live, the calls it makes have real side effects, and no human is reviewing the diff before it executes.
+This is a different problem from [AI *coding* agents that read and edit a codebase](https://graftcode.com/blog/ai-assisted-development) before anything ships. Here, the agent is *operating* the distributed system live, the calls it makes have real side effects, and no human is reviewing the diff before it executes.
 
 ## What Makes a Service Legible to an Agent at Runtime
 
@@ -131,7 +131,7 @@ Some architectural properties matter more for agent-orchestrated systems than fo
 
 ## How Graftcode Reduces the Orchestration Surface for Agents
 
-Graftcode is a cross-runtime communication layer. Services call each other's public methods directly through automatically generated interfaces called Grafts, installed as typed packages via standard package managers, without hand-written integration code, DTOs, client libraries, or serialization boilerplate.
+Graftcode is a [cross-runtime communication layer](https://graftcode.com/). Services call each other's public methods directly through automatically generated interfaces called Grafts, installed as typed packages via standard package managers, without hand-written integration code, DTOs, client libraries, or serialization boilerplate.
 
 **Graftcode Gateway** runs the provider service itself; it spins up a runtime for the configured modules and exposes their public methods automatically once the service is hosted. Developers can narrow that surface with access policies, allowing or disabling specific classes, methods, or properties, but nothing needs to be explicitly configured just to expose a module's public interface. It is not positioned between services and does not route calls; it exposes an interface.
 
@@ -140,7 +140,7 @@ Graftcode is a cross-runtime communication layer. Services call each other's pub
 ./gg --projectKey <your-project-key> --modules ./inventory_service.py
 ```
 
-The Gateway serves calls on port 80 and Graftcode Vision, live documentation of every exposed method, on port 81, by default. It also exposes a Model Context Protocol (MCP) endpoint automatically for every hosted service, so an AI agent can call it directly without an installed Graft or any additional setup.
+The Gateway serves calls on port 80 and Graftcode Vision, live documentation of every exposed method, on port 81, by default. It also exposes a [Model Context Protocol (MCP) endpoint](https://graftcode.com/blog/mcp-hosting) automatically for every hosted service, so an AI agent can call it directly without an installed Graft or any additional setup. If you are deciding whether you still need a separate MCP server, our [MCP server vs API breakdown](https://graftcode.com/blog/mcp-server-vs-api) covers it.
 
 **Graft** is a strongly typed interface, installed via a package manager, that mirrors the provider's public methods exactly: names, argument types, return types. Graftcode supports 20 programming languages across 10 package managers.
 
@@ -183,7 +183,7 @@ Graftcode Vision, running on port 81, is what generates the method signatures sh
 
 This is a real, counted reduction from an actual migration, not an estimate, drawn from a separate tested example: a route handler that inlined OAuth token refresh, header construction, and a raw HTTP call went from 15 lines down to 5 lines once that logic was extracted into a Graftcode service and called through a single typed method. The original code's trailing comment (`# parse raw JSON, handle pagination, error handling...`) marks logic the snippet didn't fully show, so the real production reduction is likely larger than 15 → 5; this chart only counts what's concretely shown in that example.
 
-This doesn't make an agent's reasoning better. It reduces the number of places where a correct model can still produce an incorrect outcome because the surrounding integration code gave it an inaccurate or incomplete picture of what a service actually does.
+This doesn't make an agent's reasoning better. It reduces the number of places where a correct model can still produce an incorrect outcome because the surrounding integration code gave it an inaccurate or incomplete picture of what a service actually does. Less integration code for the agent to read also means fewer tokens per task, which our [AI token optimization](https://graftcode.com/blog/ai-token-optimization) guide measures.
 
 What Graftcode replaces in this specific pattern:
 
@@ -208,7 +208,7 @@ None of these properties are new. They're the same properties that make a distri
 
 ## Conclusion: The Architecture Is the Reliability Strategy
 
-The instinct when an agent-orchestrated workflow fails is to look at the model: better reasoning, better prompting, a bigger context window. Often, the more direct fix is architectural: the agent failed because the distributed system it operated across gave it an inaccurate or incomplete picture of what each service actually did. Nothing caught the mismatch until several steps too late.
+The instinct when an agent-orchestrated workflow fails is to look at the model: better reasoning, better prompting, [a bigger context window](https://graftcode.com/blog/context-engineering). Often, the more direct fix is architectural: the agent failed because the distributed system it operated across gave it an inaccurate or incomplete picture of what each service actually did. Nothing caught the mismatch until several steps too late.
 
 Distributed systems were never easy to reason about correctly. Agents just remove the human instinct that used to catch wrong assumptions before they propagated. Designing services with typed, minimal, accurately represented interfaces, and getting a fast, direct failure signal when a contract changes, is what makes the difference between a workflow that degrades gracefully at scale and one that fails more often than it succeeds once it's ten steps deep.
 
