@@ -23,7 +23,7 @@ seo:
 * All three patterns share one unsolved dependency: the integration boundary between old and new code. Left untyped, that boundary is exactly where coupling re-enters, and safety breaks down.
 * Graftcode enforces that boundary at compile time. New services install a strongly typed Graft for the legacy system via a package manager, and GraftConfig switches between in-memory and remote via an environment variable, with no code change.
 
-*If you've already decided to modernize incrementally and want help choosing which pattern fits your specific situation, see [Legacy Modernization Without Rewriting: Patterns, Strategies, and Smarter Migration](https://graftcode.com/blog/legacy-modernization).*
+*If you've already decided to modernize incrementally and want help choosing which pattern fits your specific situation, see [Strangler Fig pattern](https://graftcode.com/blog/legacy-modernization).*
 
 Software systems become legacy gradually, through accumulated coupling, undocumented assumptions, and code paths nobody fully understands anymore. The system works, but changing it safely has become expensive enough that teams avoid it. Features get bolted on at the edges. The system grows harder to extend every quarter.
 
@@ -35,7 +35,7 @@ This guide covers why that risk concentration makes rewrites dangerous, which in
 
 Legacy is not about age or language. A ten-year-old order processing service with clean module boundaries and well-defined interfaces isn't legacy. A two-year-old order processing service where order status logic, inventory checks, and payment retries are all threaded through the same handful of files with no clear ownership boundary already is.
 
-The defining trait is that you can't change it safely. Not because the code is old, but because the coupling is dense enough that a change in one place produces unexpected effects elsewhere. Changing how payment retries are triggered can silently break how order status is reported, because nothing enforces that these are separate concerns. Tests don't catch it because they were written around the existing coupling rather than against stable contracts.
+The defining trait is that you can't change it safely. Not because the code is old, but because [the coupling is dense](https://graftcode.com/blog/distributed-monolith) enough that a change in one place produces unexpected effects elsewhere. Changing how payment retries are triggered can silently break how order status is reported, because nothing enforces that these are separate concerns. Tests don't catch it because they were written around the existing coupling rather than against stable contracts.
 
 Three patterns tend to create this state:
 
@@ -43,7 +43,7 @@ Three patterns tend to create this state:
 * **Implicit contracts**: services depending on undocumented assumptions about each other's behavior or data shapes
 * **Accumulated integration code**: HTTP clients, DTOs, and versioning hacks written ad hoc over time, forming a second system on top of the first
 
-This is why a Java monolith with clean domain boundaries is easier to modernize than a year-old microservices system where every service calls every other through hand-written HTTP clients with no schema enforcement, deployment topology doesn't determine legacy status, coupling does. A rewrite that reproduces the same domain structure in a new language produces the same legacy system in a new coat.
+This is why a Java monolith with clean domain boundaries is easier to modernize than a year-old [microservices system](https://graftcode.com/blog/microservices-architecture) where every service calls every other through hand-written HTTP clients with no schema enforcement, deployment topology doesn't determine legacy status, coupling does. A rewrite that reproduces the same domain structure in a new language produces the same legacy system in a new coat.
 
 ## Why Full Rewrites Tend to Fail
 
@@ -55,7 +55,7 @@ The underlying problem: a system's complexity doesn't live primarily in the code
 
 ## How to Extend a Legacy System Without Replacing It
 
-The alternative is incremental modernization: extracting capabilities gradually, validating each extraction in production, and keeping the legacy system running throughout. Each of the following patterns is safe for a specific reason: no coordinated cutover, no coupling leaking into new code, no callers left broken mid-migration.
+The alternative is [incremental modernization](https://graftcode.com/use-cases/monolith-to-microservices): extracting capabilities gradually, validating each extraction in production, and keeping the legacy system running throughout. Each of the following patterns is safe for a specific reason: no coordinated cutover, no coupling leaking into new code, no callers left broken mid-migration.
 
 ### **Anti-Corruption Layer**
 
@@ -173,7 +173,7 @@ This maps directly onto Strangler Fig. During development, calls run in-memory. 
 
 When the legacy service changes a method signature, that change is visible immediately as a package update in the calling service. Teams update on their own schedule; incompatibilities surface at compile time when applied, not as a `KeyError` discovered in production.
 
-The transport underneath is Hypertube, a binary runtime bridge connecting language runtimes directly rather than wrapping HTTP, no JSON serialization, no text protocol overhead. Graftcode runs roughly [70% faster than equivalent web service calls](https://www.graftcode.com/blog/grpc-vs-rest) and consumes about one-eighth the CPU, which matters at infrastructure cost for high-throughput legacy calls, not just at the developer experience level.
+The transport underneath is Hypertube, a binary runtime bridge connecting language runtimes directly rather than wrapping HTTP, no JSON serialization, no text protocol overhead. Graftcode reports [about one-eighth the CPU usage of REST or gRPC](https://graftcode.com/compare/rest), which matters at infrastructure cost for high-throughput legacy calls, not just at the developer experience level.
 
 ## What an Incremental Modernization Path Looks Like
 
