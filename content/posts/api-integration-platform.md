@@ -17,7 +17,7 @@ seo:
 
 ## TLDR
 
-* **REST + OpenAPI** is the right default for external-facing APIs but a poor long-term choice for internal service communication; schema drift is a runtime problem, not a compile-time one.
+* **REST + OpenAPI** is [the right default for external-facing APIs](https://graftcode.com/blog/grpc-vs-rest) but a poor long-term choice for internal service communication; schema drift is a runtime problem, not a compile-time one.
 * **gRPC and Buf Connect** give you strongly typed contracts across languages but require maintaining `.proto` files manually; the drift risk is lower than REST, but the maintenance overhead is real and compounds with service count.
 * **tRPC** offers the cleanest developer experience for TypeScript-only stacks with zero schema files, but is a non-starter the moment a non-TypeScript service enters the picture.
 * **Graftcode** eliminates both the schema file and the HTTP boilerplate across 20 languages, typed interfaces install via package manager, and GraftConfig switches between in-memory local dev and remote production without a code change.
@@ -37,13 +37,13 @@ Every production backend eventually hits the same wall. Services need to talk to
 
 API integration platforms exist to solve this. The category is broad; it includes everything from SaaS automation tools like MuleSoft to low-level RPC frameworks like gRPC. What they share is a common goal: reduce the overhead of wiring services together so teams can focus on product logic instead of plumbing.
 
-This comparison focuses on a specific slice of that category: tools backend engineers reach for when building or migrating to microservices. Not SaaS connectors, not workflow automation. The question here is: when two of your own services need to communicate, what layer do you put between them, and what does that choice cost you over time?
+This comparison focuses on a specific slice of that category: tools backend engineers reach for when [building or migrating to microservices](https://graftcode.com/blog/microservices-architecture). Not SaaS connectors, not workflow automation. The question here is: when two of your own services need to communicate, what layer do you put between them, and what does that choice cost you over time?
 
 The five tools covered, Graftcode, gRPC, Buf Connect, tRPC, and REST + OpenAPI, each answer that question differently. Some require you to maintain a separate schema file. Some lock you into a single runtime. Some hand the problem back to the infrastructure layer. Understanding those tradeoffs upfront is what makes the rest of this comparison useful.
 
 ## What to Look for When Evaluating API Integration Platforms
 
-Choosing an integration layer is not just a protocol decision; it's a maintenance decision. The tool you pick in year one is the one your team is debugging, versioning, and working around in year three. Before comparing specific tools, it helps to have a consistent set of criteria to evaluate them against.
+[Choosing an integration layer](https://graftcode.com/blog/microservice-integration) is not just a protocol decision; it's a maintenance decision. The tool you pick in year one is the one your team is debugging, versioning, and working around in year three. Before comparing specific tools, it helps to have a consistent set of criteria to evaluate them against.
 
 * **Type safety and contract enforcement**: does the tool catch breaking changes at compile time or in production? A field rename, a changed response shape, a new required parameter, without compile-time enforcement, these become runtime errors.
 * **Schema and contract maintenance overhead**: gRPC requires `.proto` files, OpenAPI requires a spec file; both need to stay in sync with the actual service implementation manually. That sync work is easy to underestimate until you're three services deep and contracts are already drifting.
@@ -240,10 +240,10 @@ Tool comparisons are only useful if they map to real decisions. The right integr
 A few patterns worth noting across these scenarios:
 
 * **Schema-dependent tools** (gRPC, Buf Connect, REST + OpenAPI) work well when contract maintenance is owned by a dedicated platform team. Without that ownership, drift is inevitable.
-* **tRPC** is the right call for TypeScript shops, but the decision is essentially made for you: if any service in the system isn't TypeScript, it's off the table.
+* **tRPC** is the right call for TypeScript shops, but the decision is essentially made for you: if any service in the system isn't TypeScript, it's off the table. Our [tRPC vs Graftcode comparison](https://graftcode.com/compare/trpc) shows what changes once the stack mixes languages.
 * **Graftcode** covers the widest range of the scenarios above, specifically because it solves the schema maintenance problem without trading away type safety or language support.
 
-The scenario that comes up most often and gets the least attention in tool comparisons is the mid-migration monolith. Teams in that state need something that works incrementally, where each service extraction doesn't require a full protocol cutover and can be reversed if something goes wrong. GraftConfig's environment variable switching is the most practical answer to that specific problem in this list.
+The scenario that comes up most often and gets the least attention in tool comparisons is the [mid-migration monolith](https://graftcode.com/use-cases/monolith-to-microservices). Teams in that state need something that works incrementally, where each service extraction doesn't require a full protocol cutover and can be reversed if something goes wrong. GraftConfig's environment variable switching is the most practical answer to that specific problem in this list.
 
 ## The Hidden Cost Most API Integration Comparisons Ignore
 
@@ -270,7 +270,7 @@ REST + OpenAPI remains the right call for external APIs. gRPC and Buf Connect wo
 
 The decision gets harder for teams building internal service communication across languages, mid-migration from a monolith, or standing up AI systems where multiple services need typed, reliable communication at speed. That's where integration overhead compounds fastest, and where the choice of tool has the most impact on engineering time.
 
-For teams in that space, Graftcode is worth a close look. The [documentation](https://academy.graftcode.com) covers setup end-to-end, from installing your first Graft to configuring remote deployments. The [introduction page](https://academy.dev.graftcode.com/documentation/introduction/what-is-graftcode) is a good place to start if you want to understand the architecture before touching any code.
+For teams in that space, Graftcode is worth a close look. The [documentation](https://academy.graftcode.com) covers setup end-to-end, from installing your first Graft to configuring remote deployments. The [introduction page](https://docs.graftcode.com/introduction/what-is-graftcode) is a good place to start if you want to understand the architecture before touching any code.
 
 ## FAQ
 
