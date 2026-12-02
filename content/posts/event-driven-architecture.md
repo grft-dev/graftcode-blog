@@ -50,7 +50,7 @@ Every EDA system has three roles:
 **EDA is the right fit when:**
 
 * Multiple downstream services need to react to the same state change
-* Services should be independently deployable and loosely coupled
+* Services should be [independently deployable](https://graftcode.com/blog/distributed-monolith) and loosely coupled
 * The system needs a full audit trail of what happened and when
 * Workloads are async and don't require an immediate response
 
@@ -114,7 +114,7 @@ Understanding EDA patterns is one thing. Understanding what happens between serv
 
 A typical event flow looks like this:
 
-1. A Python payment service emits `payment.completed` to a Kafka topic
+1. A Python payment service emits `payment.completed` to a [Kafka topic](https://graftcode.com/blog/kafka-vs-rabbitmq)
 2. Kafka routes the event to subscribed consumers
 3. A Java order service consumes the event and marks the order fulfilled
 
@@ -127,13 +127,13 @@ Writing publishers and handlers across these services in different languages is 
 * Manual versioning discipline when the schema changes
 * Updates to every handler when the event structure evolves
 
-In a five-service system with four language pairs, that's a significant ongoing maintenance surface. And none of it is business logic. That surface is the integration layer, and it's where most of the complexity compounds.
+In a five-service system with four language pairs, that's a significant ongoing maintenance surface. And none of it is business logic. That surface is [the integration layer](https://graftcode.com/blog/microservice-integration), and it's where most of the complexity compounds.
 
 ## Why does the integration layer get expensive fast
 
 ![](/uploads/event-driven-architecture/image5.png)
 
-The integration layer isn't unique to EDA; it's the cost of distributed systems generally. But EDA makes it worse because there are more services, more language diversity, and more connection points than a traditional layered architecture.
+The integration layer isn't unique to EDA; it's the cost of [distributed systems generally](https://graftcode.com/blog/microservices-architecture). But EDA makes it worse because there are more services, more language diversity, and more connection points than a traditional layered architecture.
 
 Forrester Research puts the number at roughly 70% of development work being integration code, not product features, not business logic. Just wiring.
 
@@ -151,7 +151,7 @@ Each new service and language pair added to the system multiplies this surface. 
 
 ![](/uploads/event-driven-architecture/image2.png)
 
-Graftcode is a cross-runtime communication layer. Instead of writing event publishers and handlers manually, defining DTOs, and maintaining client libraries across language pairs, a developer installs a strongly typed Graft via their standard package manager. Graftcode handles the publishing, consuming, and handling layer, the broker underneath still routes the messages, but the integration code disappears.
+Graftcode is a cross-runtime communication layer. Instead of writing event publishers and handlers manually, defining DTOs, and maintaining client libraries across language pairs, a developer installs a [strongly typed Graft](https://graftcode.com/blog/start-grafting-with-graftcode) via their standard package manager. Graftcode handles the [publishing, consuming, and handling layer](https://graftcode.com/compare/queues), the broker underneath still routes the messages, but the integration code disappears.
 
 The protocol underneath is **Hypertube**, which uses native runtime integration and binary messaging instead of text-based JSON/XML serialization. Service interactions run up to 70% faster than conventional integration approaches, with one-eighth the CPU consumption of equivalent gRPC or HTTP-based messaging workloads.
 
@@ -269,7 +269,7 @@ The gap comes from native runtime integration. Hypertube connects directly to ta
 
 ### **Language and ecosystem support**
 
-Graftcode supports over 20 programming languages across all major package managers, npm, pip, NuGet, Maven, RubyGems, Go Modules, and others. Services written in Python, Java, C#, Node.js, Go, Ruby, PHP, and Kotlin can communicate through Grafts without any language-specific integration code. It works across AWS, Azure, GCP, Kubernetes, and Docker.
+Graftcode supports over 20 programming languages across all major package managers, npm, pip, NuGet, Maven, RubyGems, Go Modules, and others. Services written in Python, Java, C#, Node.js, Go, Ruby, PHP, and Kotlin can communicate through Grafts without any language-specific integration code. It works across AWS, Azure, GCP, Kubernetes, and Docker. For managed brokers there are separate walkthroughs for [Amazon SQS](https://graftcode.com/blog/amazon-sqs-request-reply-microservices), [Google Cloud Pub/Sub](https://graftcode.com/blog/pubsub-request-reply-microservices) and [Azure Service Bus](https://graftcode.com/blog/azure-service-bus-plugin).
 
 ## Best practices for keeping event-driven systems maintainable
 
