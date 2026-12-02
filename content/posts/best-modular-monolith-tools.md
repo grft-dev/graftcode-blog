@@ -7,6 +7,9 @@ excerpt: 'A comparison of 10 modular monolith tools that define modules, enforce
 seo:
   metaTitle: 'Best Modular Monolith Tools in 2026: 10 Options Compared'
   metaDescription: 'Compare 10 modular monolith tools for enforcing module boundaries and extracting services later, including Graftcode, Spring Modulith, Nx and ArchUnit.'
+  ogTitle: 'Best Modular Monolith Tools: 10 Options Compared'
+  ogDescription: '10 modular monolith tools compared on boundary enforcement, service extraction, stack fit and pricing, from Graftcode to Spring Modulith, Nx and Packwerk.'
+  ogImage: /uploads/best-modular-monolith-tools/image13.webp
 ---
 
 ## TL;DR
