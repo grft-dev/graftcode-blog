@@ -29,7 +29,7 @@ MCP (Model Context Protocol) is an open standard that defines how AI agents comm
 
 MCP hosting has become one of the more searched topics in backend development over the past year. AI coding assistants like Cursor and Claude are no longer just autocomplete tools, they're agents that can call real services, fetch live data, and execute logic on your behalf. The [Model Context Protocol](https://modelcontextprotocol.io/), released by Anthropic in November 2024, is the open standard that makes this possible. It defines how AI clients discover and invoke external tools in a structured, consistent way across any service.
 
-The problem is what it takes to actually expose your code over MCP. Say you have a JavaScript class with a few public methods, something that calculates energy prices or wraps a third-party API. To make that callable by an AI agent, you'd normally write a full MCP server: define each tool explicitly, annotate parameter schemas, and handle the JSON-RPC message lifecycle. For a two-method class, that's a disproportionate amount of infrastructure. To understand why, it helps to look at what a compliant MCP server actually has to do.
+The problem is what it takes to actually expose your code over MCP. Say you have a JavaScript class with a few public methods, something that calculates energy prices or wraps a third-party API. To make that callable by an AI agent, you'd normally [write a full MCP server](https://graftcode.com/blog/mcp-server-vs-api): define each tool explicitly, annotate parameter schemas, and handle the JSON-RPC message lifecycle. For a two-method class, that's a disproportionate amount of infrastructure. To understand why, it helps to look at what a compliant MCP server actually has to do.
 
 ## What a Compliant MCP Server Actually Has to Implement
 
@@ -44,7 +44,7 @@ Beyond transport, a compliant MCP server has to handle three things correctly:
 * **Tool invocation**: the server must handle `tools/call` requests, route them to the right function, and return a structured result.
 * **Error handling**: malformed calls, missing parameters, and runtime failures all need to return well-formed JSON-RPC error objects, not raw exceptions.
 
-The left side is what you'd build and maintain by hand, four separate layers, each needing updates every time your code changes. The right side is the same outcome with Graftcode Gateway handling everything below your module automatically.
+The left side is what you'd build and maintain by hand, four separate layers, each needing updates every time your code changes. The right side is the same outcome with [Graftcode Gateway](https://graftcode.com/use-cases/mcp) handling everything below your module automatically.
 
 ![](/uploads/mcp-hosting/image2.png)
 
@@ -64,11 +64,11 @@ Most of the complexity in MCP hosting comes down to three requirements that any 
 | Stable endpoint  | You configure the transport, port, and URL manually                                      | Port 81 is auto-exposed and serves /mcp out of the box                                             |
 | Tool discovery   | Every tool definition written by hand, once per method, updated manually on every change | gg introspects your exported classes on startup and generates the full tool manifest automatically |
 
-Of the three requirements, tool discovery is the one that never stays finished. Every time a method is added, renamed, or removed, the tool definitions need a matching update, separately from the code change itself. In a service that evolves quickly, that gap between your code and its tool manifest is where things break. That's exactly the problem Graftcode Gateway is built to eliminate.
+Of the three requirements, tool discovery is the one that never stays finished. Every time a method is added, renamed, or removed, the tool definitions need a matching update, separately from the code change itself. Each of those tool definitions is also loaded into the agent's context, which adds to the [token cost of every session](https://graftcode.com/blog/ai-token-optimization). In a service that evolves quickly, that gap between your code and its tool manifest is where things break. That's exactly the problem Graftcode Gateway is built to eliminate.
 
 ## How Graftcode Gateway Auto-Exposes Your Module as MCP Tools
 
-Graftcode Gateway (`gg`) is a binary that runs alongside your service inside a Docker container. When it starts, it reads your `package.json`, inspects all public methods across your exported classes, and automatically exposes them, as MCP tools for AI agents and as callable methods for other services that have installed a Graft . No decorators, no schema files, no tool definitions. Any public method you write becomes callable through MCP the moment the container starts.
+Graftcode Gateway (`gg`) is a binary that runs alongside your service inside a Docker container. When it starts, it reads your `package.json`, inspects all public methods across your exported classes, and automatically exposes them, as [MCP tools for AI agents](https://graftcode.com/blog/ai-agent-architecture) and as callable methods for other services that have installed a Graft . No decorators, no schema files, no tool definitions. Any public method you write becomes callable through MCP the moment the container starts.
 
 The setup takes four steps.
 
@@ -176,7 +176,7 @@ Cursor supports HTTP/SSE-based MCP connections natively. Create or edit `.cursor
 }
 ```
 
-Alternatively, navigate to **File > Preferences > Cursor Settings > Tools & MCP** and add the server definition from there. Once saved, Cursor connects to the endpoint, runs tool discovery, and makes your methods available as callable tools in the agent context.
+Alternatively, navigate to **File > Preferences > Cursor Settings > Tools & MCP** and add the server definition from there. Once saved, Cursor connects to the endpoint, runs tool discovery, and makes your methods available as callable tools in the [agent context](https://graftcode.com/blog/context-engineering).
 
 ### **Connecting Claude Desktop**
 
