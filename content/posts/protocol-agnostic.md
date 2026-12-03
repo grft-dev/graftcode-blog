@@ -17,10 +17,10 @@ seo:
 
 ## TL;DR
 
-* Every service-to-service call has two separate layers: what you're asking for (the interface) and how the request physically travels (the transport: REST, gRPC, RabbitMQ, a Kafka topic, raw TCP). Most codebases accidentally collapse these into one thing.
+* Every [service-to-service call](https://graftcode.com/blog/microservice-integration) has two separate layers: what you're asking for (the interface) and how the request physically travels (the transport: REST, gRPC, RabbitMQ, a Kafka topic, raw TCP). Most codebases accidentally collapse these into one thing.
 * Switching a call from synchronous REST to an async event, or from one broker to another, usually means rewriting the client, the DTOs, the serialization, and the error handling, not because the business logic changed, but because the protocol was never separated from it.
 * Being protocol-agnostic means a service's interface remains stable regardless of which transport carries a given call; switching transport should be a configuration change, not a rewrite.
-* Graftcode does this concretely: `GraftConfig` determines whether a Graft call runs in-memory, over a direct connection, or through a broker-mediated plugin, and the calling code never changes.
+* Graftcode does this concretely: `GraftConfig` determines whether a Graft call runs in-memory, over a direct connection, or through a [broker-mediated plugin](https://graftcode.com/compare/queues), and the calling code never changes.
 * This piece stays scoped to what's actually confirmed: a direct-connection transport swap and a RabbitMQ-mediated transport are both real, documented mechanisms. An equivalent to Kafka has not been confirmed to exist, and this piece won't claim one.
 
 Most teams don't set out to build a system that mixes protocols. It happens gradually: REST for the public API, because that's what every client expects; an event queue for anything that can happen asynchronously; maybe a direct RPC-style call for the one internal path that needs to be fast. Each choice makes sense on its own. The problem shows up later, when one of those choices needs to change, a synchronous call creates a bottleneck, or the team migrates from one broker to another, and changing it affects far more of the codebase than anyone expected.
@@ -36,14 +36,14 @@ In most codebases, these two things are written as if they're the same thing. A 
 This is a completely reasonable way to build a system, and most systems end up using more than one protocol on purpose, not by accident:
 
 * **REST or gRPC** for calls that need an immediate response, a user-facing request that has to complete before the page renders
-* **Events over a broker** (RabbitMQ, Kafka) for anything that doesn't need an immediate response and benefits from decoupling: a purchase triggering a notification, an inventory update triggering a re-order check
+* **Events over a broker** ([RabbitMQ, Kafka](https://graftcode.com/blog/kafka-vs-rabbitmq)) for anything that doesn't need an immediate response and benefits from decoupling: a purchase triggering a notification, an inventory update triggering a re-order check
 * **Direct RPC-style calls** for internal, latency-sensitive paths where the overhead of HTTP or a broker round-trip actually matters
 
 None of this is a mistake. Different calls have different requirements, and using one protocol for everything is usually the wrong call. The problem isn't having multiple protocols in a system; it's that the interface and the transport are usually so tightly fused that changing one requires touching the other.
 
 ## Why Does Switching Protocols Usually Require a Rewrite
 
-Consider a simple call: checking whether an item is in stock. Here's the same intent implemented three different ways: a REST call, a RabbitMQ-published event with a reply, and a direct RPC-style call. All three are asking the exact same question. None of them are interchangeable as written.
+Consider a simple call: checking whether an item is in stock. Here's the same intent implemented three different ways: [a REST call](https://graftcode.com/blog/grpc-vs-rest), a RabbitMQ-published event with a reply, and a direct RPC-style call. All three are asking the exact same question. None of them are interchangeable as written.
 
 ```python
 # REST
@@ -99,7 +99,7 @@ Done well, changing a call's transport should look like changing a configuration
 
 ## How Does Graftcode Make the Transport Swappable Without Touching Calling Code
 
-Graftcode is a cross-runtime communication layer. Services call each other's public methods directly through automatically generated interfaces called Grafts, installed as typed packages via standard package managers, without hand-written integration code, DTOs, client libraries, or serialization boilerplate.
+Graftcode is a cross-runtime communication layer. Services call each other's public methods directly through automatically generated [interfaces called Grafts](https://graftcode.com/blog/start-grafting-with-graftcode), installed as typed packages via standard package managers, without hand-written integration code, DTOs, client libraries, or serialization boilerplate.
 
 **Graftcode Gateway** runs the provider service itself; it spins up a runtime for the configured modules and hosts them. It is not positioned between services and does not route calls between them.
 
