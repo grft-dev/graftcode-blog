@@ -37,6 +37,16 @@ To reduce token usage in AI coding tools, cut what the model reads on every call
 7. Use prompt caching for context that repeats across calls, if you call the model's API directly.
 8. [Remove the integration code the agent rereads on every visit](#how-graftcode-reduces-the-token-footprint-of-integration-code).
 
+### Where to Start:-
+
+| **If this is true**                            | **Start with**                                 |
+| ---------------------------------------------- | ---------------------------------------------- |
+| One chat runs all day                          | A new session for each task                    |
+| CLAUDE.md or Cursor rules run to several pages | Shorter instruction files                      |
+| Many MCP servers are connected                 | Disconnecting the ones this task does not need |
+| The agent reads build output or node\_modules  | Excluding those folders                        |
+| Pull requests are mostly clients and DTOs      | Generating that code, or removing it           |
+
 Most conversations about making [AI coding tools](https://graftcode.com/blog/ai-assisted-development) "more efficient" focus on the prompt: shorter instructions, better examples, tighter formatting. That's real, but it's a small lever compared to the one nobody adjusts: how much of a codebase's actual content is integration plumbing that has nothing to do with the task at hand and gets re-read, re-parsed, and re-paid for every time a tool touches it.
 
 This guide starts with what a token actually is and what it costs, then works through why bigger context windows don't solve the problem the way they're marketed to, and ends with the specific architectural pattern, reducing the integration surface between services, that cuts token usage at the source rather than trying to compress or summarize it away after the fact.
