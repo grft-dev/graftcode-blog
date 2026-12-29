@@ -136,6 +136,18 @@ This doesn't replace an existing [REST or gRPC API](https://graftcode.com/blog/g
 
 [See how to take an MCP endpoint to production](https://www.graftcode.com/blog/mcp-hosting).
 
+## How to Wrap an Existing REST or gRPC Service as an MCP Server
+
+| **What You Have**                             | **Simplest Route**                                                             |
+| --------------------------------------------- | ------------------------------------------------------------------------------ |
+| REST API with a good OpenAPI spec             | Generate the MCP server from the spec                                          |
+| REST API without a spec, and you own the code | Host the module behind the routes with Graftcode Gateway                       |
+| gRPC service, and you own the code            | Host the same module with Graftcode Gateway, and keep gRPC for current clients |
+| gRPC service you do not own                   | Use a proto-to-MCP converter, or write a small server                          |
+| Third-party API                               | Write a small server with the official SDK                                     |
+
+Whichever route you take, expose fewer tools than you have endpoints. Agents choose better from a short list, and each tool definition takes up space in the model's context.
+
 ## What Still Needs Custom MCP Work Even With Graftcode
 
 Automatic exposure only covers services actually hosted through a Graftcode Gateway. A third-party API a team doesn't run itself still needs a hand-written server to translate it into MCP, since there's no Gateway to point at something Graftcode doesn't host. The same goes for a deliberately curated or reshaped tool surface, narrower than what a service's raw methods expose, or resources and prompts that don't correspond to any method call at all. Access policies can narrow which methods are visible, but they narrow from what the service already has, they don't invent a different surface from scratch.
